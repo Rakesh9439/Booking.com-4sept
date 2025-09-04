@@ -1,11 +1,15 @@
 package com.authservice.service.impl;
 
 import com.authservice.dto.APIResponse;
+import com.authservice.dto.LoginDto;
 import com.authservice.dto.UserDto;
 import com.authservice.entity.User;
 import com.authservice.repository.UserRepository;
 import com.authservice.service.AuthService;
 import org.springframework.beans.BeanUtils;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -16,11 +20,14 @@ public class AuthServiceImpl implements AuthService {
 
     private PasswordEncoder passwordEncoder;
 
+    private AuthenticationManager authenticationManager;
 
 
-    public AuthServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+
+    public AuthServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.authenticationManager = authenticationManager;
     }
 
     @Override
@@ -83,7 +90,32 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public APIResponse<String> login(UserDto userDto) {
-        return null;
+    public APIResponse<String> login(LoginDto loginDto) {
+
+        APIResponse<String> response  = new APIResponse<>();
+
+         UsernamePasswordAuthenticationToken  token= new UsernamePasswordAuthenticationToken(
+              loginDto.getUsername(),
+                 loginDto.getPassword()
+         );
+
+
+          try{
+                 Authentication authenticate = authenticationManager.authenticate(token);
+                 if(authenticate.isAuthenticated()){
+                      response.setMessage("User Login successfull");
+                      response.setStatus(200);
+                      response.setData("User has logged in");
+                      return response;
+              }
+          }catch (Exception e){
+              e.printStackTrace();
+          }
+
+        response.setMessage("Failed");
+        response.setStatus(401);
+        response.setData("Un-Authorized Access");
+
+        return response;
     }
 }
