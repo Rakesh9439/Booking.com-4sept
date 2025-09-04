@@ -33,8 +33,6 @@ build/
 .vscode/
 
 
-# Environment & credentials
-*.env
-application-*.yml
-application-*.properties
-!application.properties   # keep default properties
+# Ignore ALL Spring Boot application config files
+application.properties
+application.yml
