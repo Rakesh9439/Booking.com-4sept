@@ -1,0 +1,26 @@
+
+
+
+server:
+  port: 8084
+
+spring:
+  application:
+    name: AUTHSERVICE   # MUST match exactly with lb://AUTHSERVICE
+  datasource:
+    url: jdbc:mysql://localhost:3306/authservice-4sept_db
+    username: root
+    password: rakesh@#1997
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    prefer-ip-address: true
