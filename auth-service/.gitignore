@@ -32,7 +32,17 @@ build/
 ### VS Code ###
 .vscode/
 
-
-# Ignore ALL Spring Boot application config files
+# =========================
+# Spring Boot Config Files
+# (keep them local, don’t commit secrets)
+# =========================
 application.properties
 application.yml
+application-*.properties
+application-*.yml
+
+# =========================
+# Env Files
+# =========================
+*.env
+.env.*
