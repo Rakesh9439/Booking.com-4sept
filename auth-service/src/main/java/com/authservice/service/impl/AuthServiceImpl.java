@@ -1,11 +1,13 @@
 package com.authservice.service.impl;
 
 import com.authservice.dto.APIResponse;
+import com.authservice.dto.ChangePasswordDto;
 import com.authservice.dto.LoginDto;
 import com.authservice.dto.UserDto;
 import com.authservice.entity.User;
 import com.authservice.repository.UserRepository;
 import com.authservice.service.AuthService;
+import com.authservice.service.JWTService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -22,12 +24,15 @@ public class AuthServiceImpl implements AuthService {
 
     private AuthenticationManager authenticationManager;
 
+    private JWTService jwtService;
 
 
-    public AuthServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
+
+    public AuthServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, JWTService jwtService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
+        this.jwtService = jwtService;
     }
 
     @Override
@@ -62,7 +67,8 @@ public class AuthServiceImpl implements AuthService {
         BeanUtils.copyProperties(userDto, user);
         user.setPassword(encryptedPassword);
         //  user.setRole("ROLE_USER");
-        user.setRole("ROLE_ADMIN");
+      //  user.setRole("ROLE_ADMIN");
+        user.setRole("ROLE_USER");
         User savedUser = userRepository.save(user);
 //        if (savedUser==null) {
 //            // custom exception
@@ -101,11 +107,16 @@ public class AuthServiceImpl implements AuthService {
 
 
           try{
+
                  Authentication authenticate = authenticationManager.authenticate(token);
                  if(authenticate.isAuthenticated()){
+
+                     String jwtToken  = jwtService.generateToken(loginDto.getUsername(),
+                             authenticate.getAuthorities().iterator().next().getAuthority());
                       response.setMessage("User Login successfull");
                       response.setStatus(200);
-                      response.setData("User has logged in");
+                     // response.setData("User has logged in");
+                     response.setData(jwtToken);
                       return response;
               }
           }catch (Exception e){
@@ -117,5 +128,56 @@ public class AuthServiceImpl implements AuthService {
         response.setData("Un-Authorized Access");
 
         return response;
+    }
+
+    @Override
+    public APIResponse<String> changePassword(String username, ChangePasswordDto changePasswordDto) {
+
+        APIResponse<String> response = new APIResponse<>();
+
+           User user = userRepository.findByUsername(username);
+
+        if (user == null) {
+            //response.setSuccess(false);
+            response.setMessage("User not found with username: " + username);
+            response.setStatus(404);
+            response.setData(null);
+            return response;
+        }
+
+        // ✅ Verify old password
+        if (!passwordEncoder.matches(changePasswordDto.getOldPassword(), user.getPassword())) {
+           // response.setSuccess(false);
+            response.setMessage("Old password is incorrect!");
+            response.setStatus(400);
+            response.setData(null);
+            return response;
+        }
+
+
+        // ✅ Match confirm password
+        if (!changePasswordDto.getNewPassword().equals(changePasswordDto.getConfirmPassword())) {
+             //response.setSuccess(false);
+            response.setMessage("New password and confirm password do not match!");
+            response.setStatus(400);
+            response.setData(null);
+            return response;
+        }
+
+        // ✅ Update password
+        user.setPassword(passwordEncoder.encode(changePasswordDto.getNewPassword()));
+        userRepository.save(user);
+
+        // ✅ Generate new JWT token after password update
+                String newToken = jwtService.generateToken(user.getUsername(), user.getRole());
+       // response.setSuccess(true);
+        response.setMessage("Password changed successfully!");
+        response.setStatus(200);
+        response.setData(newToken);
+        return response;
+
+
+
+
     }
 }

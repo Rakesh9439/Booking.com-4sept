@@ -13,6 +13,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -20,10 +21,13 @@ public class SecurityConfig {
 
     private CustomUserDetailsService customUserDetailsService;
 
+    private JwtFilter jwtFilter;
+
 
     private String[] openUrl = {
             "/api/v1/auth/login",
             "/api/v1/auth/register",
+            "/api/v1/auth/change-password",
             //  "/api/v1/welcome/message",
             //  "/api/v1/welcome/message",
             "/v3/api-docs/**",
@@ -33,8 +37,9 @@ public class SecurityConfig {
             "/webjars/**"
     };
 
-    public SecurityConfig(CustomUserDetailsService customUserDetailsService) {
+    public SecurityConfig(CustomUserDetailsService customUserDetailsService, JwtFilter jwtFilter) {
         this.customUserDetailsService = customUserDetailsService;
+        this.jwtFilter = jwtFilter;
     }
 
 
@@ -69,12 +74,18 @@ public class SecurityConfig {
                 .authorizeHttpRequests(
                         req -> {
                             req.requestMatchers(openUrl).permitAll()
-                                    .requestMatchers("/api/v1/welcome/message").hasRole("USER")
+                                    .requestMatchers("/api/v1/welcome/message").hasRole("ADMIN")
+                                    .requestMatchers("/api/v1/welcome/hello").hasAnyRole("USER","ADMIN")
                                     .anyRequest().authenticated();
 
 
+
+
+
                         }
-                );
+                ).authenticationProvider(authProvider())
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+                //httpBasic();
 
 
         return http.build();
