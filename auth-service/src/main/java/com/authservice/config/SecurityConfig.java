@@ -24,7 +24,7 @@ public class SecurityConfig {
     private String[] openUrl = {
             "/api/v1/auth/login",
             "/api/v1/auth/register",
-              "/api/v1/welcome/message",
+            //  "/api/v1/welcome/message",
             //  "/api/v1/welcome/message",
             "/v3/api-docs/**",
             "/swagger-ui/**",
@@ -68,7 +68,11 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())   // desable CSRF
                 .authorizeHttpRequests(
                         req -> {
-                            req.requestMatchers(openUrl).permitAll();
+                            req.requestMatchers(openUrl).permitAll()
+                                    .requestMatchers("/api/v1/welcome/message").hasRole("USER")
+                                    .anyRequest().authenticated();
+
+
                         }
                 );
 
