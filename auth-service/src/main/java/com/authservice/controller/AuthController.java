@@ -5,6 +5,8 @@ import com.authservice.dto.APIResponse;
 import com.authservice.dto.ChangePasswordDto;
 import com.authservice.dto.LoginDto;
 import com.authservice.dto.UserDto;
+import com.authservice.entity.User;
+import com.authservice.repository.UserRepository;
 import com.authservice.service.AuthService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -17,8 +19,11 @@ public class AuthController {
 
   private AuthService authService;
 
-    public AuthController(AuthService authService) {
+  private UserRepository userRepository;
+
+    public AuthController(AuthService authService, UserRepository userRepository) {
         this.authService = authService;
+        this.userRepository = userRepository;
     }
 
           //     http://localhost:8084/api/v1/auth/register
@@ -48,5 +53,13 @@ public class AuthController {
     ) {
         APIResponse<String> response = authService.changePassword(username, changePasswordDto);
         return new ResponseEntity<>(response, HttpStatus.valueOf(response.getStatus()));
+    }
+
+
+
+    @GetMapping("/get-user")
+    public User getUserByUserName(@RequestParam String username){
+        User user = userRepository.findByUsername(username);
+        return user;
     }
 }
