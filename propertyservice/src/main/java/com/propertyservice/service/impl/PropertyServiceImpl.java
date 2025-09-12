@@ -1,9 +1,11 @@
 package com.propertyservice.service.impl;
 
+import com.propertyservice.dto.EmailRequest;
 import com.propertyservice.dto.PropertyDto;
 import com.propertyservice.dto.RoomsDto;
 import com.propertyservice.entity.*;
 import com.propertyservice.repository.*;
+import com.propertyservice.service.EmailProducer;
 import com.propertyservice.service.PropertyService;
 import com.propertyservice.service.S3Service;
 import org.slf4j.Logger;
@@ -40,6 +42,9 @@ public class PropertyServiceImpl implements PropertyService {
 
     @Autowired
     private S3Service s3Service;
+
+    @Autowired
+    private EmailProducer emailProducer;
 
 
     @Override
@@ -86,6 +91,13 @@ public class PropertyServiceImpl implements PropertyService {
           photos.setProperty(savedProperty);
            propertyPhotosRepository.save(photos);
       }
+
+
+          emailProducer.sendEmail(new EmailRequest(
+                  "webmkumar@gmail.com",
+                  "Property Added",
+                  "Your property has been successfully added ."
+          ));
 
         return savedProperty;
     }
